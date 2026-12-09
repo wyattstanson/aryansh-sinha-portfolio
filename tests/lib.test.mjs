@@ -108,3 +108,13 @@ test('passPoint starts and ends on the players and lifts mid-flight', async () =
   assert.equal(same.x, 100);
   assert.equal(same.lift, 0);
 });
+
+test('primaryLink picks public code, then the live site, then nothing', async () => {
+  const { primaryLink } = await import('../js/lib.js');
+  assert.deepEqual(primaryLink({ code: 'c', live: 'l' }), { kind: 'code', href: 'c' });
+  assert.deepEqual(primaryLink({ code: null, live: 'l' }), { kind: 'live', href: 'l' });
+  assert.deepEqual(primaryLink({ code: 'c', live: 'l' }, 'live'), { kind: 'live', href: 'l' });
+  assert.deepEqual(primaryLink({ code: 'c' }, 'live'), { kind: 'code', href: 'c' });
+  assert.deepEqual(primaryLink({ code: null }), { kind: 'none', href: null });
+  assert.deepEqual(primaryLink({}), { kind: 'none', href: null });
+});

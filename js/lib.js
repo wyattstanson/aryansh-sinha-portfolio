@@ -84,3 +84,17 @@ export function passPoint(a, b, p, bend = 0.18) {
     lift: Math.sin(Math.PI * p) * Math.min(1, dist / 500),
   };
 }
+
+// Where a project should take you: its public code, else its live site, else
+// nowhere (a private repo is shown as a walkthrough only). `prefer` flips the order.
+export function primaryLink(p, prefer = 'code') {
+  const order = prefer === 'live' ? ['live', 'code'] : ['code', 'live'];
+  for (const kind of order) if (p[kind]) return { kind, href: p[kind] };
+  return { kind: 'none', href: null };
+}
+
+export const CTA = {
+  code: 'Click to open the code on GitHub',
+  live: 'Click to open the live site',
+  none: 'Private repository, walkthrough only',
+};

@@ -1,5 +1,5 @@
 import { SOCIALS, PROJECTS, MORE, BENCH } from './data.js';
-import { clamp, wrap, placeGuide, percent } from './lib.js';
+import { clamp, wrap, placeGuide, percent, primaryLink, CTA } from './lib.js';
 import { createHero } from './hero-gl.js';
 import { initBall, initCursor } from './football.js';
 
@@ -59,14 +59,17 @@ function renderWork() {
   list.replaceChildren(
     ...PROJECTS.map((p) => {
       const panelId = `panel-${p.id}`;
+      const link = primaryLink(p);
       return h('li', { class: 'work-row', 'data-id': p.id },
-        h('a', {
+        h(link.href ? 'a' : 'div', {
           class: 'work-link',
-          href: p.code,
-          target: '_blank',
-          rel: 'noopener',
+          href: link.href,
+          target: link.href ? '_blank' : null,
+          rel: link.href ? 'noopener' : null,
+          tabindex: link.href ? null : '0',
           'data-guide': p.id,
-          'data-primary': 'code',
+          'data-primary': link.kind,
+          'data-cursor': link.href ? null : 'Private',
           'aria-describedby': panelId,
           'aria-expanded': finePointer ? null : 'false',
           'aria-controls': finePointer ? null : panelId,
@@ -76,7 +79,7 @@ function renderWork() {
           h('span', { class: 'work-meta' },
             h('span', { class: 'work-line' }, p.line),
             h('span', { class: 'work-year' }, p.year)),
-          icon('arrow', 'work-arrow')),
+          link.href ? icon('arrow', 'work-arrow') : null),
         h('div', { class: 'work-panel', id: panelId },
           h('div', null,
             h('div', { class: 'panel-body' },
@@ -85,8 +88,9 @@ function renderWork() {
               h('ol', { class: 'panel-steps' }, p.steps.map((s) => h('li', null, s))),
               p.metric ? h('p', { class: 'panel-metric' }, p.metric) : null,
               h('div', { class: 'panel-links' },
-                extLink(p.code, 'Code on GitHub'),
-                p.live ? extLink(p.live, 'Live site') : null)))));
+                p.code ? extLink(p.code, 'Code on GitHub') : null,
+                p.live ? extLink(p.live, 'Live site') : null,
+                !p.code && !p.live ? h('p', { class: 'panel-private' }, 'Private repository') : null)))));
     }),
   );
 }
@@ -106,7 +110,7 @@ function renderMore() {
           h('p', { class: 'more-what' }, p.what),
           h('div', { class: 'more-links' },
             extLink(p.live, 'Live', 'text-link'),
-            extLink(p.code, 'Code', 'text-link'))))),
+            p.code ? extLink(p.code, 'Code', 'text-link') : null)))),
   );
 }
 
@@ -313,7 +317,7 @@ function initGuide() {
     steps.replaceChildren(...p.steps.map((s) => h('li', null, s)));
     metric.textContent = p.metric || '';
     stack.replaceChildren(...p.stack.map((s) => h('li', null, s)));
-    cta.textContent = target.dataset.primary === 'live' ? 'Click to open the live site' : 'Click to open the code on GitHub';
+    cta.textContent = CTA[target.dataset.primary] || CTA.code;
     setStep(0);
     clearInterval(stepTimer);
     if (!reduced) stepTimer = setInterval(() => setStep((stepIdx + 1) % p.steps.length), 1300);
